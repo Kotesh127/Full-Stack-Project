@@ -14,9 +14,14 @@ const { authenticate } = require("./middleware/authMiddleware");
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: "http://localhost:5173"
+    origin: allowedOrigins
   })
 );
 
@@ -35,10 +40,8 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Public authentication endpoint
 app.use("/api/auth", authRoutes);
 
-// All application data endpoints require a valid token
 app.use("/api/students", authenticate, studentRoutes);
 app.use("/api/attendance", authenticate, attendanceRoutes);
 app.use("/api/assignments", authenticate, assignmentRoutes);
